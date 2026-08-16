@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gremlin Wellness • Mobile+</title>
+  <style>
+    :root{
+      --green:#00ff66;
+      --pink:#ff66ff;
+      --yell:#ffff00;
+      --bg:#000;
+    }
+
+    /* Base */
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--green);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+    body{padding:16px;max-width:720px;margin:0 auto}
+
+    /* Title w/ gentle glitch flash */
+    .title{
+      font-size:clamp(20px,6vw,32px);
+      margin:0 0 8px;
+      text-align:center;
+      letter-spacing:.5px;
+      transition:color .25s ease;
+    }
+
+    .status{
+      font-size:clamp(12px,2.8vw,14px);
+      opacity:.85;
+      text-align:center;
+      margin:0 0 12px;
+    }
+
+    /* Eyes w/ blink */
+    .eyes{
+      text-align:center;
+      font-size:clamp(18px,6vw,24px);
+      margin:8px 0 18px;
+      animation:blink 4s infinite;
+    }
+    @keyframes blink{0%,92%,100%{opacity:1}96%{opacity:.25}}
+
+    /* Card/section */
+    .card{
+      border:1px solid color-mix(in oklab, var(--green) 70%, transparent);
+      border-radius:12px;
+      background:color-mix(in oklab, #002005 35%, transparent);
+      padding:14px;
+      margin:0 0 16px;
+    }
+    .card h2{
+      margin:0 0 10px;
+      color:var(--pink);
+      font-size:clamp(16px,4.5vw,20px);
+      text-align:center;
+    }
+
+    /* Mood options (touch-friendly) */
+    .mood{
+      display:flex;align-items:center;gap:10px;
+      background:rgba(40,40,40,.35);
+      padding:10px 12px;margin:8px 0;border-radius:10px;
+      font-size:clamp(14px,3.8vw,16px);
+    }
+    .mood input{accent-color:var(--green);transform:scale(1.15)}
+
+    /* Buttons grid */
+    .grid{
+      display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 8px;
+    }
+    .btn{
+      border:none;border-radius:10px;padding:14px 10px;
+      font-weight:800;text-transform:uppercase;letter-spacing:.4px;
+      font-size:clamp(11px,3vw,12px);
+      color:#fff;cursor:pointer;min-height:68px;
+      transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .btn:active{transform:scale(.98)}
+    .btn:hover{filter:brightness(1.06)}
+
+    .btn.scream{background:linear-gradient(45deg,#ff3333,#b80000)}
+    .btn.fire{background:linear-gradient(45deg,#ff9800,#cc6600)}
+    .btn.possum{background:linear-gradient(45deg,#9933ff,#5b00c9)}
+    .btn.wisdom{background:linear-gradient(45deg,#3399ff,#0066cc)}
+
+    /* Status pill */
+    .statusbox{
+      display:none;margin-top:8px;
+      border:1px solid var(--yell);
+      color:var(--yell);
+      border-radius:10px;padding:10px 12px;
+      font-size:clamp(12px,3.5vw,14px);
+      background:rgba(255,255,0,.06);
+    }
+
+    /* Footer */
+    .foot{
+      text-align:center;opacity:.65;
+      font-size:clamp(11px,2.8vw,12px);
+      margin-top:20px
+    }
+
+    /* Floating ASCII (lightweight, limited count) */
+    .floaty{
+      position:fixed;pointer-events:none;
+      font-size:clamp(12px,3.6vw,14px);
+      color:color-mix(in oklab, var(--green) 55%, transparent);
+      animation:float 6s ease-in-out infinite;
+      text-shadow:0 0 6px rgba(0,255,102,.15);
+    }
+    .f1{top:10px;right:12px;animation-delay:0s}
+    .f2{bottom:90px;left:12px;animation-delay:1.4s}
+    .f3{top:35%;left:10px;animation-delay:.7s}
+    @keyframes float{
+      0%,100%{transform:translateY(0);opacity:.5}
+      50%{transform:translateY(-18px);opacity:.9}
+    }
+
+    /* Possum overlay w/ entrance/exit anim */
+    .overlay{
+      position:fixed;inset:0;display:none;
+      align-items:center;justify-content:center;
+      background:rgba(0,0,0,.82);z-index:999;
+    }
+    .overlay.show{display:flex}
+    .possum{
+      font-size:clamp(42px,12vw,64px);
+      color:var(--pink);text-align:center;line-height:1.15;
+      animation:possumBounce 1.8s ease-in-out both;
+      user-select:none;
+    }
+    @keyframes possumBounce{
+      0%{transform:scale(0) rotate(0);opacity:0}
+      18%{transform:scale(1.15) rotate(8deg);opacity:1}
+      40%{transform:scale(.9) rotate(-4deg) translateY(-26px)}
+      65%{transform:scale(1.06) rotate(3deg) translateY(-40px)}
+      88%{transform:scale(.98) rotate(-2deg) translateY(-12px)}
+      100%{transform:scale(1) rotate(0) translateY(0);opacity:1}
+    }
+
+    /* Motion-reduction respect */
+    @media (prefers-reduced-motion: reduce){
+      .eyes,.floaty,.possum{animation:none}
+    }
+  </style>
+</head>
+<body>
+  <!-- Light floaties -->
+  <div class="floaty f1">░▒▓█ █▓▒░</div>
+  <div class="floaty f2">( ͡° ͜ʖ ͡°)</div>
+  <div class="floaty f3">🧌</div>
+
+  <!-- Title w/ gentle color glitch handled in JS -->
+  <h1 id="title" class="title">GREMLIN MODE v0.1</h1>
+  <p class="status">[ SYSTEM STATUS: UNHINGED BUT FUNCTIONAL ]</p>
+  <div class="eyes">👁️ 💀 👁️</div>
+
+  <section class="card">
+    <h2>How are you feeling today?</h2>
+    <label class="mood">
+      <input type="radio" name="mood" value="feral" onchange="setMood(this)">
+      🧌 Feral but functioning
+    </label>
+    <label class="mood">
+      <input type="radio" name="mood" value="spicy" onchange="setMood(this)">
+      🌶️ Emotionally spicy
+    </label>
+    <label class="mood">
+      <input type="radio" name="mood" value="drywall" onchange="setMood(this)">
+      🏠 Gremlin in the drywall
+    </label>
+    <label class="mood">
+      <input type="radio" name="mood" value="screaming" onchange="setMood(this)">
+      💀 Screaming internally (Comic Sans vibes)
+    </label>
+
+    <div class="grid">
+      <button class="btn scream" onclick="scream()">⚡ Scream</button>
+      <button class="btn fire" onclick="greaseFire()">🔥 Grease Fire</button>
+      <button class="btn possum" onclick="summonPossum()">🐀 Summon Possum</button>
+      <button class="btn wisdom" onclick="wisdom()">☕ Cursed Wisdom</button>
+    </div>
+
+    <div id="statusbox" class="statusbox"></div>
+  </section>
+
+  <footer class="foot">
+    <p>Running on quantum despair & digital caffeine</p>
+    <p>Remember: your bugs are features ✨</p>
+  </footer>
+
+  <!-- Animated possum overlay -->
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-label="Possum summoned">
+    <div class="possum">🐀 POSSUM SUMMONED 🐀</div>
+  </div>
+
+  <script>
+    // Gentle title "glitch" cycle (color + text variants)
+    const title = document.getElementById('title');
+    const glitchTexts = ['GREMLIN MODE','GR3ML1N M0D3','ĞŘƏMĻÏŇ MØĐƏ','G̷R̷E̷M̷L̷I̷N̷ ̷M̷O̷D̷E̷'];
+    const colors = ['#00ff66','#ff66ff','#ff3333','#3399ff'];
+    let gi = 0;
+    setInterval(()=>{
+      gi = (gi+1)%glitchTexts.length;
+      title.textContent = `${glitchTexts[gi]} v0.1`;
+      title.style.color = colors[Math.floor(Math.random()*colors.length)];
+      // snap back to green shortly for readability
+      setTimeout(()=>title.style.color = '#00ff66', 280);
+    }, 2800);
+
+    // Mood/status
+    function setMood(radio){
+      const map = {
+        feral:'Feral but functioning',
+        spicy:'Emotionally spicy',
+        drywall:'Gremlin in the drywall',
+        screaming:'Screaming internally in Comic Sans'
+      };
+      const box = document.getElementById('statusbox');
+      box.textContent = `STATUS UPDATE: "${map[radio.value]}"`;
+      box.style.display = 'block';
+    }
+
+    // Buttons
+    function scream(){
+      alert('AAAHHHHH!\n\nThe void has received your scream.');
+    }
+    function greaseFire(){
+      alert('🔥 EMOTIONAL GREASE FIRE DEPLOYED 🔥\nSafely contained within the cursed wellness ecosystem.');
+    }
+
+    // Proper animated possum overlay
+    const overlay = document.getElementById('overlay');
+    function summonPossum(){
+      overlay.classList.add('show');
+      // auto-hide after 2.4s, or tap anywhere to dismiss sooner
+      const timer = setTimeout(()=>overlay.classList.remove('show'), 2400);
+      const close = ()=>{ clearTimeout(timer); overlay.classList.remove('show'); overlay.removeEventListener('click', close); };
+      overlay.addEventListener('click', close);
+    }
+
+    function wisdom(){
+      const lines = [
+        "You are not broken.\nYou're running experimental firmware.",
+        "Error 404: Emotional stability not found.\nVibes deployed instead.",
+        "Your chaos is beautiful. Embrace the glitch.",
+        "Mental health is stored in the void.\nThe void is surprisingly cozy."
+      ];
+      alert(`CURSED WISDOM DISPENSER\n\n${lines[Math.floor(Math.random()*lines.length)]}`);
+    }
+  </script>
+</body>
+</html>
